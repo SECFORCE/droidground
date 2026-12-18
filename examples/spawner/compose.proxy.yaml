@@ -1,6 +1,6 @@
 services:
   traefik:
-    image: traefik:v3.7.16
+    image: traefik:v3.7.21
     container_name: droidground-proxy
     command:
       - "--api.insecure=true"

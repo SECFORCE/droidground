@@ -1,11 +1,14 @@
 #################################################################
 # Step 1: Build the companion app                               #
 #################################################################
-FROM gradle:8.14.6-jdk17 AS companion-builder
+FROM gradle:8.14.9-jdk17 AS companion-builder
 WORKDIR /usr/src/app
 
 # Install Android SDK
-RUN apt-get update && apt-get install -y wget unzip
+RUN apt-get update && \
+  apt-get upgrade -y --with-new-pkgs && \
+  apt-get install -y wget unzip && \
+  rm -rf /var/lib/apt/lists/*
 
 RUN mkdir -p /sdk && \
   cd /sdk && \
@@ -34,8 +37,11 @@ RUN cd ./companion && ./gradlew assembleRelease
 #################################################################
 # Step 2: Build everything using the `npm build` command        #
 #################################################################
-FROM node:24.22.1-trixie-slim AS main-builder
+FROM node:24.24.0-trixie-slim AS main-builder
 WORKDIR /usr/src/app
+RUN apt-get update && \
+  apt-get upgrade -y --with-new-pkgs && \
+  rm -rf /var/lib/apt/lists/*
 COPY . .
 RUN npm ci --ignore-scripts && \
   npm run scrcpy && \ 
@@ -51,7 +57,7 @@ COPY --from=companion-builder /usr/src/app/companion/droidground-companion.dex d
 #################################################################
 # Step 3: Pack everything together                              #
 #################################################################
-FROM node:24.22.1-trixie-slim
+FROM node:24.24.0-trixie-slim
 WORKDIR /droidground
 ENV NODE_ENV=production
 COPY --from=main-builder /usr/src/app/dist .
@@ -59,6 +65,7 @@ COPY run.sh ./
 COPY package*.json ./
 
 RUN apt-get update && \
+  apt-get upgrade -y --with-new-pkgs && \
   apt-get install -y \
     build-essential \
     curl \

@@ -202,7 +202,7 @@ A `library.json` file (like the one in the [library](./library/library.json)) is
 Getting it up & running shouldn't be too difficult, but before starting you should have the following tools installed:
 
 - `frida` (only if you enable _Frida_)
-- `node` (it's a Node app, you need to have it!)
+- Node.js 24 LTS (use `nvm use` to select the version in `.nvmrc`)
 - `adb` (well, we rely on it to talk with the device)
 - _JDK_ (you need it to build the companion app)
 
@@ -213,7 +213,7 @@ git clone https://github.com/SECFORCE/droidground.git
 cd droidground
 
 # Install without running scripts
-npm install --ignore-scripts
+npm ci --ignore-scripts
 # Rebuild frida to get the bindings
 npm rebuild frida
 # Build companion app
